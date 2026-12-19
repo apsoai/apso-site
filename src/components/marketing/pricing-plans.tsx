@@ -61,10 +61,10 @@ export const workspacePlans: Plan[] = [
     name: "Free",
     price: "$0",
     period: "per workspace",
-    description: "Bring the whole team. Everyone in the workspace can build and deploy. Roles are not managed on Free.",
+    description: "Bring the whole team. Only a service's Owner or Admin can deploy it; its creator starts as Owner. Roles are not managed on Free.",
     features: [
       "Unlimited members",
-      "Everyone can build and deploy",
+      "Only a service's Owner or Admin can deploy it; its creator starts as Owner",
       "One free hosted service",
       "Database, REST API, and MCP server in every service",
       "AI schema builder, 50K tokens a month",
