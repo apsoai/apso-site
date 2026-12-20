@@ -61,10 +61,10 @@ export const workspacePlans: Plan[] = [
     name: "Free",
     price: "$0",
     period: "per workspace",
-    description: "Bring the whole team. Everyone in the workspace can build and deploy. Roles are not managed on Free.",
+    description: "Bring the whole team. Only a service's Owner or Admin can deploy it; its creator starts as Owner. Roles are not managed on Free.",
     features: [
       "Unlimited members",
-      "Everyone can build and deploy",
+      "Only a service's Owner or Admin can deploy it; its creator starts as Owner",
       "One free hosted service",
       "Database, REST API, and MCP server in every service",
       "AI schema builder, 50K tokens a month",
@@ -314,8 +314,8 @@ function PlanCard({ plan, primary, dark }: { plan: Plan; primary?: boolean; dark
       <hr className={dark ? "border-fg-3" : "border-line-1"} />
       <ul className="flex flex-1 flex-col gap-3">
         {plan.features.map((feature) => (
-          <li key={feature} className="flex items-center gap-2.5 text-[15px]">
-            <Check aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${dark ? "text-[#93C5FD]" : "text-brand"}`} />
+          <li key={feature} className="flex items-start gap-2.5 text-[15px]">
+            <Check aria-hidden="true" className={`mt-0.5 h-[18px] w-[18px] shrink-0 ${dark ? "text-[#93C5FD]" : "text-brand"}`} />
             {feature}
           </li>
         ))}
