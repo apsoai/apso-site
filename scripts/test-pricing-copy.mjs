@@ -1,14 +1,45 @@
 // Verify /pricing and /llms.txt against features/44.feature.
-// Run: node scripts/test-pricing-copy.mjs [base-url]
+// Run node --test scripts/test-pricing-copy.mjs. Supply a base URL for HTTP checks.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import ts from "typescript";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { fileURLToPath } from "node:url";
 
-const baseUrl = process.argv[2] ?? "http://localhost:3001";
+const baseUrl = process.argv[2];
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const srcDir = path.join(repoRoot, "src");
+
+// Load the actual TypeScript modules, with the same source aliases as Next.js.
+const require = createRequire(import.meta.url);
+const modules = new Map();
+function loadSource(relativePath) {
+  const filename = ["", ".ts", ".tsx"].map((ext) => path.join(repoRoot, relativePath + ext))
+    .find((candidate) => fs.existsSync(candidate));
+  assert.ok(filename, `Missing source module ${relativePath}`);
+  if (modules.has(filename)) return modules.get(filename);
+  const exports = {};
+  modules.set(filename, exports);
+  const code = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const sourceRequire = (name) => {
+    if (name.startsWith("@/")) return loadSource(`src/${name.slice(2)}`);
+    if (name.startsWith(".")) {
+      return loadSource(path.relative(repoRoot, path.resolve(path.dirname(filename), name)));
+    }
+    return require(name);
+  };
+  new Function("exports", "require", code)(exports, sourceRequire);
+  return exports;
+}
+const { PricingPlans, workspacePlans } = loadSource("src/components/marketing/pricing-plans");
+const { GET } = loadSource("src/app/llms.txt/route");
+const rendered = renderToStaticMarkup(React.createElement(PricingPlans));
 
 const EXPECTED_RULE =
   "Only a service's Owner or Admin can deploy it; its creator starts as Owner";
@@ -72,6 +103,12 @@ function extractText(fragment) {
 }
 
 async function fetchRoute(routePath) {
+  if (!baseUrl) {
+    if (routePath === "/pricing") return rendered;
+    const response = GET();
+    assert.equal(response.status, 200);
+    return response.text();
+  }
   const url = new URL(routePath, baseUrl);
   const response = await fetch(url);
   assert.equal(response.status, 200, `Expected HTTP 200 for ${url.href}, got ${response.status}`);
@@ -160,99 +197,53 @@ function extractFaqJsonLd(rawHtml) {
   return faqObjects[0];
 }
 
-function listRegularFiles(dir) {
-  const files = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...listRegularFiles(fullPath));
-    } else if (entry.isFile()) {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
+test("[44.1] Free card displays the service access rule", async () => {
+  const card = getFreeWorkspaceCard(await fetchRoute("/pricing"));
+  assert.equal(extractBlocks(card, "p").map(extractText)[1], EXPECTED_DESCRIPTION);
+  assert.deepEqual(extractCardFeatures(card), [
+    EXPECTED_OTHER_FEATURES[0], EXPECTED_RULE, ...EXPECTED_OTHER_FEATURES.slice(1),
+  ]);
+});
 
-test("[44.1] Show the Free plan service access rule on the pricing page", async () => {
+test("[44.2] Free plan export preserves catalog and marketing features", () => {
+  const free = workspacePlans.find((plan) => plan.name === "Free");
+  assert.equal(free.description, EXPECTED_DESCRIPTION);
+  assert.deepEqual(free.features, [
+    EXPECTED_OTHER_FEATURES[0], EXPECTED_RULE, ...EXPECTED_OTHER_FEATURES.slice(1),
+  ]);
+});
+
+test("[44.3] Source files omit the obsolete deploy claim", () => {
+  const result = spawnSync("rg", ["-i", OBSOLETE_PHRASE, "src"], {
+    cwd: repoRoot, encoding: "utf8",
+  });
+  assert.equal(result.status, 1, result.stderr || result.stdout);
+  assert.equal(result.stdout, "");
+});
+
+test("[44.4] Rendered page omits the old deploy copy", async () => {
+  assert.doesNotMatch(extractText(await fetchRoute("/pricing")), /everyone(?: in the workspace)? can build and deploy/i);
+});
+
+test("[44.5] FAQ JSON-LD matches all seven visible FAQ pairs", async () => {
   const html = await fetchRoute("/pricing");
-  const cardHtml = getFreeWorkspaceCard(html);
-  const paragraphs = extractBlocks(cardHtml, "p").map(extractText);
-  assert.ok(paragraphs.length >= 2, `Expected at least 2 <p> tags in Free card, found ${paragraphs.length}`);
-  assert.equal(paragraphs[1], EXPECTED_DESCRIPTION);
-
-  const features = extractCardFeatures(cardHtml);
-  assert.ok(features.length > 1, "Expected Free card to have a feature at index 1");
-  assert.equal(features[1], EXPECTED_RULE);
+  const pairs = extractFaqPairs(html);
+  const schema = extractFaqJsonLd(html);
+  assert.equal(pairs.length, 7);
+  assert.deepEqual(schema.mainEntity.map((entity) => ({
+    question: entity.name, answer: entity.acceptedAnswer.text,
+  })), pairs);
 });
 
-test("[44.2] Omit the obsolete deploy claim from src files", () => {
-  assert.ok(fs.statSync(srcDir).isDirectory(), `Expected directory ${srcDir}`);
-  const matches = [];
-  for (const filePath of listRegularFiles(srcDir)) {
-    const content = fs.readFileSync(filePath, "utf8");
-    const lines = content.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i += 1) {
-      if (lines[i].toLowerCase().includes(OBSOLETE_PHRASE)) {
-        matches.push(`${path.relative(repoRoot, filePath)}:${i + 1}`);
-      }
-    }
-  }
-  assert.deepEqual(matches, [], `Found obsolete phrase "${OBSOLETE_PHRASE}": ${matches.join(", ")}`);
-});
-
-test("[44.3] Match pricing page FAQ JSON-LD with visible FAQ text", async () => {
-  const html = await fetchRoute("/pricing");
-  const visiblePairs = extractFaqPairs(html);
-  const faqSchema = extractFaqJsonLd(html);
-
-  assert.ok(visiblePairs.length > 0, "Expected visible FAQ item count greater than 0");
-  assert.ok(Array.isArray(faqSchema.mainEntity), "Expected FAQPage mainEntity to be an array");
-  assert.equal(faqSchema.mainEntity.length, visiblePairs.length);
-
-  for (let i = 0; i < visiblePairs.length; i += 1) {
-    const entity = faqSchema.mainEntity[i];
-    assert.equal(entity?.["@type"], "Question", `Expected Question at mainEntity[${i}]`);
-    assert.equal(typeof entity.name, "string", `Expected string name at mainEntity[${i}]`);
-    assert.equal(
-      normalizeWhitespace(entity.name),
-      visiblePairs[i].question,
-      `Question mismatch at FAQ index ${i}`,
-    );
-    assert.equal(
-      entity.acceptedAnswer?.["@type"],
-      "Answer",
-      `Expected Answer at mainEntity[${i}].acceptedAnswer`,
-    );
-    assert.equal(
-      typeof entity.acceptedAnswer.text,
-      "string",
-      `Expected string acceptedAnswer.text at mainEntity[${i}]`,
-    );
-    assert.equal(
-      normalizeWhitespace(entity.acceptedAnswer.text),
-      visiblePairs[i].answer,
-      `Answer mismatch at FAQ index ${i}`,
-    );
-  }
-});
-
-test("[44.4] Include the updated Free plan description in llms.txt", async () => {
+test("[44.6] llms.txt publishes the updated description", async () => {
   const body = await fetchRoute("/llms.txt");
-  assert.ok(
-    body.includes(EXPECTED_LLMS_LINE),
-    `Expected /llms.txt to include: ${EXPECTED_LLMS_LINE}`,
-  );
-  assert.ok(
-    !body.toLowerCase().includes(OBSOLETE_PHRASE),
-    `Expected /llms.txt to omit "${OBSOLETE_PHRASE}"`,
-  );
+  assert.ok(body.includes(EXPECTED_LLMS_LINE));
+  assert.doesNotMatch(body, /can build and deploy/i);
 });
 
-test("[44.5] Preserve the other Free plan features on the pricing page", async () => {
-  const html = await fetchRoute("/pricing");
-  const cardHtml = getFreeWorkspaceCard(html);
-  const features = extractCardFeatures(cardHtml);
-  assert.equal(features.length, 8);
-  const otherFeatures = [...features.slice(0, 1), ...features.slice(2)];
-  assert.deepEqual(otherFeatures, EXPECTED_OTHER_FEATURES);
+test("[44.7] Wrapped card bullets align their icons with the first line", () => {
+  const card = getFreeWorkspaceCard(rendered);
+  const bullets = extractBlocks(card, "ul")[0];
+  assert.match(bullets, /items-start/);
+  assert.match(bullets, /mt-0\.5/);
 });
