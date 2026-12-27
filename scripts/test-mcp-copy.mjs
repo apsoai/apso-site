@@ -224,7 +224,10 @@ test("[39.4] FAQ explains the service MCP endpoint with verified facts", () => {
 
 test("[39.5] llms.txt matches the updated MCP framing", () => {
   const line = extractLlmsMcpLine(llmsSrc);
-  assert.match(line, /users' MCP clients call the same API with their own login and permissions once auth is configured/i);
+  assert.match(
+    line,
+    new RegExp("users' MCP clients call the same API with their own login and permissions once auth is configured", "i"),
+  );
   assert.match(line, /with no new UI to build/i);
   assert.match(line, /access rules are enforced in the API/i);
 });
