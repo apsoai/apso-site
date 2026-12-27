@@ -51,7 +51,7 @@ ${links("blog")}
 Workspace plans (one per workspace, unlimited members on every plan):
 ${plans}
 
-Every service is a whole backend on every tier: its own PostgreSQL database, a generated REST API in front of it, and an MCP server that exposes the same API to AI agents under the same access rules. The code lives in your GitHub repository.
+Every service is a whole backend on every tier: its own PostgreSQL database, a generated REST API in front of it, and an MCP server so your users' MCP clients call the same API with their own login and permissions once auth is configured, with no new UI to build. Access rules are enforced in the API. The code lives in your GitHub repository.
 
 Service tiers (bought per deployed service; paid tiers need a Pro, Team or Business workspace):
 ${tiers}

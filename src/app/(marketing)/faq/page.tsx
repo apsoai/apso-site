@@ -43,6 +43,10 @@ const technicalQuestions = [
     answer: "Apso turns Claude, Codex, or another compatible coding agent into a database and backend architecture specialist. Most AI-built apps get their attention on the interface, and the backend design is overlooked: the data model, access boundaries, auth, and migrations. Apso gives the agent that expertise and the guardrails to apply it. Rules teach sound backend architecture. Task skills teach workflows such as schema design, auth, migrations, and feature development. MCP tools ground that expertise in the current project and let the agent inspect, validate, generate, and test without making you translate the work into CLI commands.",
   },
   {
+    question: "Can my users connect their own AI client to my API with MCP?",
+    answer: "Yes, you can offer MCP to your users when your schema includes an auth block. This is separate from the coding-agent MCP server described above. Opt in per entity in .apsorc to expose selected routes at /mcp with no new UI to build. Without an auth block, only /mcp/internal is available for your own team. Each user signs in with the same identity provider and permissions your API already uses. Every tool call runs through the API's own guards, so access rules and tenant checks are enforced in the API layer, not in the database. On Apso staging, generated TypeScript services completed OAuth and tool calls with the MCP TypeScript SDK across Better Auth, Clerk, Auth0, Amazon Cognito, and hosted Supabase Auth. Hosted Supabase Auth requires an active ES256 key, and HS256 is not supported. Self-hosted Supabase Auth also passed locally, and live Auth0 admin role grants are not yet verified on staging. Claude Code passed locally with self-hosted Better Auth, and Claude Code compatibility on staging is not verified yet.",
+  },
+  {
     question: "Which database does Apso use?",
     answer: "Generated services use PostgreSQL. TypeScript services use TypeORM, Python services use SQLAlchemy, and Go services use GORM. Deployment configuration depends on the infrastructure model you choose.",
   },

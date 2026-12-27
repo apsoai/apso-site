@@ -38,14 +38,14 @@ export const servicePillars = [
   },
   {
     title: "MCP server",
-    text: "The same API as tools an AI agent can call, under the same access rules. Turn it on in the schema.",
+    text: "With auth configured, your users call the same API from an MCP client with their own login and permissions, and no new UI to build. Access rules are enforced in the API. Turn it on in the schema.",
   },
 ];
 
 /** What else a service has on every tier. */
 export const serviceIncludes = [
   "The code in your GitHub repository, in TypeScript, Python, or Go",
-  "Bring your own auth: Auth0, Clerk, Cognito, or Better Auth",
+  "Bring your own auth: Better Auth, Auth0, Clerk, Amazon Cognito, or Supabase Auth (ES256)",
 ];
 
 /** What a paid tier adds to a service, on top of more compute. */
