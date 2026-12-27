@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:compare": "node --test tests/compare.test.mjs",
     "test:contact": "node --experimental-strip-types scripts/test-contact-delivery.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare populateCache local && CLOUDFLARE_INCLUDE_PROCESS_ENV=true wrangler dev --port 3050",
