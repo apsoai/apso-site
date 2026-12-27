@@ -12,6 +12,18 @@ export const GHL_KNOWN_FIELD_IDS = {
 } as const;
 
 const GHL_REQUEST_TIMEOUT_MS = 30_000;
+const CONTACT_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+
+export function isValidContactId(value: string): boolean {
+  return CONTACT_ID_PATTERN.test(value);
+}
+
+function assertValidContactId(contactId: string): string {
+  if (!isValidContactId(contactId)) {
+    throw new Error("Invalid contactId");
+  }
+  return contactId;
+}
 
 const ghlCustomFieldSchema = z.object({
   id: z.string().optional(),
@@ -23,6 +35,7 @@ const ghlCustomFieldSchema = z.object({
 const ghlGetContactEnvelopeSchema = z.object({
   contact: z.object({
     id: z.string().min(1),
+    locationId: z.string().min(1),
     firstName: z.string().nullable().optional(),
     lastName: z.string().nullable().optional(),
     name: z.string().nullable().optional(),
@@ -58,6 +71,7 @@ export interface LeadFieldIds {
 
 export interface GhlClientOptions {
   apiToken: string;
+  locationId: string;
   fetchImpl?: typeof fetch;
   baseUrl?: string;
   fieldIds?: LeadFieldIds;
@@ -99,12 +113,17 @@ function buildCustomFieldPayload(
 
 export function createGhlClient(options: GhlClientOptions) {
   const apiToken = options.apiToken.trim();
+  const expectedLocationId =
+    typeof options.locationId === "string" ? options.locationId.trim() : "";
   const baseUrl = (options.baseUrl ?? GHL_API_BASE).replace(/\/+$/, "");
   const fetchFn = options.fetchImpl ?? fetch;
 
   async function request(path: string, method: string, body?: unknown): Promise<Response> {
     if (!apiToken) {
       throw new Error("GHL_API_TOKEN is missing");
+    }
+    if (!expectedLocationId) {
+      throw new Error("GHL_LOCATION_ID is missing");
     }
 
     const res = await fetchFn(`${baseUrl}${path}`, {
@@ -129,17 +148,23 @@ export function createGhlClient(options: GhlClientOptions) {
 
   return {
     async getContact(contactId: string): Promise<ContactRecord> {
-      const encodedId = encodeURIComponent(contactId);
+      const validId = assertValidContactId(contactId);
+      const encodedId = encodeURIComponent(validId);
       const res = await request(`/contacts/${encodedId}`, "GET");
       const rawJson: unknown = await res.json();
       const parsed = ghlGetContactEnvelopeSchema.safeParse(rawJson);
       if (!parsed.success) {
         throw new Error(
-          `GHL GET /contacts/${contactId} returned an invalid contact envelope: ${parsed.error.message}`,
+          `GHL GET /contacts/${validId} returned an invalid contact envelope: ${parsed.error.message}`,
         );
       }
 
       const c = parsed.data.contact;
+      if (c.locationId !== expectedLocationId) {
+        throw new Error(
+          `GHL GET /contacts/${validId} returned a contact with an unexpected locationId`,
+        );
+      }
       const customFields = c.customFields ?? [];
       const fallbackName = [c.firstName, c.lastName]
         .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
@@ -158,7 +183,7 @@ export function createGhlClient(options: GhlClientOptions) {
     },
 
     async updateCustomFields(contactId: string, fields: LeadFieldValues): Promise<void> {
-      const encodedId = encodeURIComponent(contactId);
+      const encodedId = encodeURIComponent(assertValidContactId(contactId));
       await request(`/contacts/${encodedId}`, "PUT", {
         customFields: [
           buildCustomFieldPayload("lead_tier", fields.lead_tier, options.fieldIds),
@@ -169,7 +194,7 @@ export function createGhlClient(options: GhlClientOptions) {
     },
 
     async addNote(contactId: string, body: string): Promise<void> {
-      const encodedId = encodeURIComponent(contactId);
+      const encodedId = encodeURIComponent(assertValidContactId(contactId));
       await request(`/contacts/${encodedId}/notes`, "POST", { body });
     },
   };

@@ -1,4 +1,5 @@
 import type { Env } from "./shared/env.ts";
+import { isValidContactId } from "./shared/ghl.ts";
 import { isSendEnabled } from "./shared/kill-switch.ts";
 import { verifyWebhookSecret } from "./shared/webhook-auth.ts";
 
@@ -30,7 +31,7 @@ function readContactId(body: unknown): string | null {
     return null;
   }
   const trimmed = raw.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  return isValidContactId(trimmed) ? trimmed : null;
 }
 
 /**
@@ -65,7 +66,7 @@ export async function handleFetch(request: Request, env: Env): Promise<Response>
   const contactId = readContactId(body);
   if (!contactId) {
     return jsonResponse(
-      { error: "Request body must include a non-empty string contactId" },
+      { error: "Request body must include a valid contactId" },
       400,
     );
   }

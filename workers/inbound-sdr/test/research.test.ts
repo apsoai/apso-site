@@ -96,6 +96,7 @@ function makeEnv(
 
 function makeGhlContactResponse(options: {
   id: string;
+  locationId?: string;
   name?: string;
   email?: string;
   companyName?: string;
@@ -107,6 +108,7 @@ function makeGhlContactResponse(options: {
   return {
     contact: {
       id: options.id,
+      locationId: options.locationId ?? "test-location",
       name: options.name ?? "Alex Rivera",
       email: options.email ?? "alex@acme.dev",
       companyName: options.companyName ?? "Acme",
@@ -1002,6 +1004,7 @@ describe("inbound-sdr-research Worker", () => {
 
     const ghl = createGhlClient({
       apiToken: "tok",
+      locationId: "test-location",
       fetchImpl,
       fieldIds: {
         lead_tier: "id-tier",
@@ -1023,5 +1026,161 @@ describe("inbound-sdr-research Worker", () => {
     ]);
 
     await assert.rejects(() => ghl.getContact("c-bad"), /contact/i);
+  });
+
+  it("rejects dot segments, path/query characters, and unbounded contactIds at webhook and client boundaries", async () => {
+    const wf = createMockWorkflow();
+    const { fetchImpl, calls } = createFetchRecorder(() => {
+      throw new Error("no outbound call expected for invalid contactId");
+    });
+
+    const invalidIds = [
+      ".",
+      "..",
+      "../notes",
+      "c-101/notes",
+      "c-101\\notes",
+      "c-101?foo=bar",
+      "c-101#frag",
+      "c-101%2e%2e",
+      "c 101",
+      "a".repeat(129),
+    ];
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fetchImpl;
+    try {
+      for (const badId of invalidIds) {
+        const camelRes = await handleFetch(
+          makeWebhookRequest(JSON.stringify({ contactId: badId })),
+          makeEnv(wf.binding),
+        );
+        assert.equal(camelRes.status, 400, `expected 400 for contactId=${JSON.stringify(badId)}`);
+        const camelBody = (await camelRes.json()) as { error: string };
+        assert.match(camelBody.error, /contactId/);
+
+        const snakeRes = await handleFetch(
+          makeWebhookRequest(JSON.stringify({ contact_id: badId })),
+          makeEnv(wf.binding),
+        );
+        assert.equal(snakeRes.status, 400, `expected 400 for contact_id=${JSON.stringify(badId)}`);
+      }
+      assert.equal(wf.created.length, 0);
+      assert.equal(calls.length, 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    const ghl = createGhlClient({
+      apiToken: "tok",
+      locationId: "test-location",
+      fetchImpl,
+    });
+    for (const badId of invalidIds) {
+      await assert.rejects(() => ghl.getContact(badId), /Invalid contactId/);
+      await assert.rejects(
+        () =>
+          ghl.updateCustomFields(badId, {
+            lead_tier: "C",
+            lead_segment: "none",
+            lead_reason: "test",
+          }),
+        /Invalid contactId/,
+      );
+      await assert.rejects(() => ghl.addNote(badId, "note"), /Invalid contactId/);
+    }
+    assert.equal(calls.length, 0);
+  });
+
+  it("verifies GoHighLevel contact locationId against env.GHL_LOCATION_ID", async () => {
+    const wf = createMockWorkflow();
+
+    const mismatch = createFetchRecorder((call) => {
+      if (call.url === `${GHL_API_BASE}/contacts/c-other` && call.method === "GET") {
+        return jsonHttpResponse(
+          makeGhlContactResponse({ id: "c-other", locationId: "other-location" }),
+        );
+      }
+      throw new Error(`Unexpected fetch: ${call.method} ${call.url}`);
+    });
+    await assert.rejects(
+      () =>
+        runResearch("c-other", {
+          env: makeEnv(wf.binding, { GHL_LOCATION_ID: "test-location" }),
+          step: createMockStep().step,
+          skillText: SKILL_TEXT,
+          fetchImpl: mismatch.fetchImpl,
+        }),
+      /locationId/i,
+    );
+    assert.equal(mismatch.calls.length, 1);
+
+    const missingField = createFetchRecorder((call) => {
+      if (call.url === `${GHL_API_BASE}/contacts/c-noloc` && call.method === "GET") {
+        const payload = makeGhlContactResponse({ id: "c-noloc" });
+        const contact = payload.contact as Record<string, unknown>;
+        delete contact.locationId;
+        return jsonHttpResponse(payload);
+      }
+      throw new Error(`Unexpected fetch: ${call.method} ${call.url}`);
+    });
+    await assert.rejects(
+      () =>
+        runResearch("c-noloc", {
+          env: makeEnv(wf.binding, { GHL_LOCATION_ID: "test-location" }),
+          step: createMockStep().step,
+          skillText: SKILL_TEXT,
+          fetchImpl: missingField.fetchImpl,
+        }),
+      /contact envelope|locationId/i,
+    );
+    assert.equal(missingField.calls.length, 1);
+
+    const blankEnvLoc = createFetchRecorder(() => {
+      throw new Error("no outbound call expected when GHL_LOCATION_ID is missing");
+    });
+    await assert.rejects(
+      () =>
+        runResearch("c-101", {
+          env: makeEnv(wf.binding, { GHL_LOCATION_ID: "   " }),
+          step: createMockStep().step,
+          skillText: SKILL_TEXT,
+          fetchImpl: blankEnvLoc.fetchImpl,
+        }),
+      /GHL_LOCATION_ID is missing/,
+    );
+    assert.equal(blankEnvLoc.calls.length, 0);
+
+    let refreshAttempts = 0;
+    const refreshMismatch = createFetchRecorder((call) => {
+      if (call.url === `${GHL_API_BASE}/contacts/c-shift` && call.method === "GET") {
+        refreshAttempts += 1;
+        return jsonHttpResponse(
+          makeGhlContactResponse({
+            id: "c-shift",
+            locationId: refreshAttempts === 1 ? "test-location" : "other-location",
+          }),
+        );
+      }
+      if (call.url === ANTHROPIC_API_URL && call.method === "POST") {
+        return jsonHttpResponse(makeAnthropicJsonResponse(makeValidModelResult()));
+      }
+      throw new Error(`Unexpected fetch: ${call.method} ${call.url}`);
+    });
+    await assert.rejects(
+      () =>
+        runResearch("c-shift", {
+          env: makeEnv(wf.binding, { GHL_LOCATION_ID: "test-location" }),
+          step: createMockStep().step,
+          skillText: SKILL_TEXT,
+          fetchImpl: refreshMismatch.fetchImpl,
+        }),
+      /locationId/i,
+    );
+    assert.equal(
+      refreshMismatch.calls.filter((c) => c.method === "PUT" || c.url.endsWith("/notes"))
+        .length,
+      0,
+    );
   });
 });

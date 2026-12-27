@@ -58,6 +58,7 @@ export async function runResearch(
 
   const ghl = createGhlClient({
     apiToken: env.GHL_API_TOKEN,
+    locationId: env.GHL_LOCATION_ID,
     fetchImpl,
     fieldIds: {
       lead_tier: env.GHL_FIELD_LEAD_TIER,
