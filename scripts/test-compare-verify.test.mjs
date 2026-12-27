@@ -131,7 +131,8 @@ function extractVerifySections(html) {
 function extractAnchors(fragment) {
   return [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => {
     const attrs = {};
-    for (const attr of match[1].matchAll(/([a-zA-Z0-9:-]+)="([^"]*)"/g)) {
+    const attrPattern = new RegExp('([a-zA-Z0-9:-]+)="([^"]*)"', "g");
+    for (const attr of match[1].matchAll(attrPattern)) {
       attrs[attr[1]] = attr[2];
     }
     return { attrs, innerHtml: match[2], raw: match[0] };
