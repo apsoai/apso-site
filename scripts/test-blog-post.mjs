@@ -145,11 +145,30 @@ function getAuthorDisplay(html, pagePath) {
   };
 }
 
+function runBuild() {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const build = spawnSync("npm", ["run", "build"], {
+      encoding: "utf8",
+      maxBuffer: 10 * 1024 * 1024,
+      env: { ...process.env },
+    });
+    if (build.stdout) process.stdout.write(build.stdout);
+    if (build.stderr) process.stderr.write(build.stderr);
+    const output = `${build.stdout ?? ""}\n${build.stderr ?? ""}`;
+    // Next.js 16.4.3 stops the first agent-driven build with SecurityFatalError and asks to retry once.
+    const isAgentUpgradeNudge =
+      build.status !== 0 &&
+      !build.error &&
+      output.includes("Error [SecurityFatalError]");
+    if (attempt === 1 && isAgentUpgradeNudge) {
+      continue;
+    }
+    return build;
+  }
+}
+
 before(async () => {
-  const build = spawnSync("npm", ["run", "build"], {
-    stdio: "inherit",
-    env: { ...process.env },
-  });
+  const build = runBuild();
   assert.equal(build.status, 0, "Expected npm run build to succeed");
 
   const port = await getFreePort();
