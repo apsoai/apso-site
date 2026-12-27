@@ -61,6 +61,7 @@ Then build and deploy the supergraph.
 | Business logic | TypeScript, Python or Go in `extensions/` | Lambda connectors in TypeScript, Python or Go |
 | Who owns the database | You do; Apso defines the tables from the schema | You do; Hasura connects to it |
 | License | Generator, templates and generated code are Apache-2.0 | v2 engine and connectors are Apache-2.0 |
+| Pricing (checked 2026-12-27) | Free $0/workspace (1 free service, non-commercial); Pro $25/mo flat or Team $99/mo flat, plus paid services at $10 to $110/service/mo (Pro and Team include one $10/mo credit covering 1 Starter service; Business custom) ([Apso pricing](/pricing)) | DDN Base from $5/active model/mo; DDN Advanced from $30/active model/mo (over 1,000 accesses/mo per model or command); optional connector hosting $0.075/vCPU-hour and $0.0075/GiB-hour ([Hasura pricing](https://hasura.io/pricing)) |
 
 ## Where Hasura is the better choice
 
@@ -78,6 +79,13 @@ Then build and deploy the supergraph.
 **Leaving Apso**, the backend is standard NestJS, FastAPI or Gin code in your repository with no Apso runtime, and it runs with Docker or the framework's tooling. You give up Apso's infrastructure automation: provisioning and hosting with managed Postgres, environment management, dashboard logs and data views, and `apso deploy`. Exporting gives you the application code. The infrastructure automation is the part you pay for.
 
 </KeepBand>
+
+<VerifyIt>
+  <VerifyLink href="https://github.com/apsoai/cli">Apso CLI repository</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-ts">TypeScript service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-python">Python service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-go">Go service template</VerifyLink>
+</VerifyIt>
 
 ## Bottom line
 

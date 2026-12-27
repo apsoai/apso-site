@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import type { MDXComponents } from "mdx/types";
 import { PageCta } from "@/components/marketing/page-cta";
 
@@ -76,10 +76,52 @@ function KeepBand({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function assertHttpsUrl(href: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(href);
+  } catch {
+    throw new Error(`VerifyLink href must use https: "${href}"`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`VerifyLink href must use https: "${href}"`);
+  }
+  return href;
+}
+
+export function VerifyIt({ children }: { children: React.ReactNode }) {
+  return (
+    <section aria-label="Verify it" className="rounded-[12px] border border-line-1 bg-bg-1 p-7">
+      <h2 className="font-display text-[22px] font-bold text-fg-1">Verify it</h2>
+      <p className="mt-2 text-[15px] leading-[1.55] text-fg-4">Inspect the CLI and the public service templates on GitHub.</p>
+      <ul className="mt-4 flex flex-col gap-2.5">{children}</ul>
+    </section>
+  );
+}
+
+export function VerifyLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const safeHref = assertHttpsUrl(href);
+  return (
+    <li>
+      <a
+        href={safeHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 text-[16px] font-medium leading-[1.5] text-fg-1 underline decoration-line-2 underline-offset-2 transition-colors hover:text-brand hover:decoration-brand"
+      >
+        <span>{children}</span>
+        <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-4" />
+      </a>
+    </li>
+  );
+}
+
 export const compareMdxComponents: MDXComponents = {
   ShortAnswer,
   Choice,
   KeepBand,
+  VerifyIt,
+  VerifyLink,
   h2: (props) => (
     <h2 className="mt-12 font-display text-[28px] font-extrabold leading-tight text-fg-1 md:mt-[68px] md:text-[32px]" {...props} />
   ),
