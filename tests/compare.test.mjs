@@ -228,12 +228,17 @@ function stripTags(html) {
 function getCompareIndexItems(html) {
   const ulMatch = html.match(/<ul\b[^>]*>([\s\S]*?)<\/ul>/);
   assert.ok(ulMatch, "Expected comparison <ul> list in CompareIndex HTML");
-  const links = [...ulMatch[1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  // Use RegExp constructors with single-quoted strings so quotes inside HTML patterns stay in string literals.
+  const links = [
+    ...ulMatch[1].matchAll(new RegExp('<a\\b[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>', "g")),
+  ];
   return links.map((match) => {
     const href = decodeHtml(match[1]);
     const inner = match[2];
     const titleMatch = inner.match(
-      /<span\b[^>]*class="[^"]*\bblock\b[^"]*\bfont-display\b[^"]*"[^>]*>([\s\S]*?)<\/span>/
+      new RegExp(
+        '<span\\b[^>]*class="[^"]*\\bblock\\b[^"]*\\bfont-display\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/span>'
+      )
     );
     assert.ok(titleMatch, `Expected title span inside comparison link ${href}`);
     return { href, title: stripTags(titleMatch[1]) };
@@ -260,7 +265,7 @@ function getClosingCta(html) {
   assert.ok(descriptionMatch, "Expected description <p> after <h2> in closing PageCta section");
 
   const links = [...section.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => {
-    const hrefMatch = m[1].match(/\bhref="([^"]*)"/);
+    const hrefMatch = m[1].match(new RegExp('\\bhref="([^"]*)"'));
     return {
       href: hrefMatch ? decodeHtml(hrefMatch[1]) : "",
       text: stripTags(m[2]),
