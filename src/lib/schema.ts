@@ -53,7 +53,7 @@ export function articleSchema({
     url,
     datePublished,
     author: {
-      "@type": "Organization",
+      "@type": author ? "Person" : "Organization",
       name: author || SITE_NAME,
     },
     publisher: {

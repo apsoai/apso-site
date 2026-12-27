@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ClosingBand } from "@/components/content/closing-band";
 import { APP_URL, DOCS_URL } from "@/lib/constants";
@@ -14,6 +14,7 @@ interface MdxLayoutProps {
   author?: string;
   readingMinutes?: number;
   breadcrumbs: { label: string; href?: string }[];
+  previous?: { title: string; href: string };
   next?: { title: string; href: string };
 }
 
@@ -28,7 +29,7 @@ const articleClass = [
   "[&_strong]:font-semibold [&_strong]:text-fg-1",
 ].join(" ");
 
-export function MdxLayout({ children, title, description, date, author, readingMinutes, breadcrumbs, next }: MdxLayoutProps) {
+export function MdxLayout({ children, title, description, date, author, readingMinutes, breadcrumbs, previous, next }: MdxLayoutProps) {
   const byline = [date ? formatDate(date) : null, readingMinutes ? `${readingMinutes} min read` : null].filter(Boolean).join(" · ");
 
   return (
@@ -56,13 +57,28 @@ export function MdxLayout({ children, title, description, date, author, readingM
 
             <article className={articleClass}>{children}</article>
 
-            {next && (
-              <Link href={next.href} className="group mt-6 flex flex-col items-end gap-1.5 rounded-[12px] border border-line-1 p-5 text-right hover:border-brand">
-                <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg-4">
-                  Next <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </span>
-                <span className="text-[16px] font-semibold leading-[1.4] text-fg-1 group-hover:text-brand">{next.title}</span>
-              </Link>
+            {(previous || next) && (
+              <nav aria-label="Post navigation" className="mt-6 grid gap-4 sm:grid-cols-2">
+                {previous && (
+                  <Link href={previous.href} className="group flex flex-col items-start gap-1.5 rounded-[12px] border border-line-1 p-5 text-left hover:border-brand">
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg-4">
+                      <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Previous
+                    </span>
+                    <span className="text-[16px] font-semibold leading-[1.4] text-fg-1 group-hover:text-brand">{previous.title}</span>
+                  </Link>
+                )}
+                {next && (
+                  <Link
+                    href={next.href}
+                    className={`group flex flex-col items-end gap-1.5 rounded-[12px] border border-line-1 p-5 text-right hover:border-brand${previous ? "" : " sm:col-start-2"}`}
+                  >
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg-4">
+                      Next <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="text-[16px] font-semibold leading-[1.4] text-fg-1 group-hover:text-brand">{next.title}</span>
+                  </Link>
+                )}
+              </nav>
             )}
           </div>
         </Container>
