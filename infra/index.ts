@@ -23,7 +23,7 @@ const WORKER = "apso-site"; // must match "name" in ../wrangler.jsonc
 const DOCS = "docs.apso.ai";
 const DOCS_WORKER = "apso-docs"; // must match "name" in apsoai/docs wrangler.jsonc
 const DOWNLOADS = "downloads.apso.ai";
-const DOWNLOADS_BUCKET = "apso-downloads";
+const DOWNLOADS_WORKER = "apso-downloads";
 const serveDocs = cfg.getBoolean("serveDocs") ?? false;
 
 const zone = new cloudflare.Zone("zone", { account: { id: accountId }, name: DOMAIN, type: "full" }, { protect: true });
@@ -153,20 +153,27 @@ if (serveDocs) {
   new cloudflare.WorkersRoute("docs", { zoneId: zone.id, pattern: `${DOCS}/*`, script: DOCS_WORKER }, { dependsOn: [docsWorker] });
 }
 
-// downloads.apso.ai: public Cloudflare R2 bucket for Apso Studio installers and release metadata.
-const downloadsBucket = new cloudflare.R2Bucket("downloads", {
+// downloads.apso.ai: Cloudflare Worker proxying public Studio installers from S3 (apso-downloads-prod).
+const downloadsWorker = new cloudflare.Worker("downloads-worker", {
   accountId,
-  name: DOWNLOADS_BUCKET,
-  storageClass: "Standard",
+  name: DOWNLOADS_WORKER,
+  observability: { enabled: true },
+  subdomain: { enabled: false },
 });
-new cloudflare.R2CustomDomain("downloads-domain", {
-  accountId,
-  bucketName: downloadsBucket.name,
-  domain: DOWNLOADS,
-  enabled: true,
-  minTls: "1.2",
+new cloudflare.DnsRecord("downloads-dns", {
   zoneId: zone.id,
-}, { dependsOn: [downloadsBucket] });
+  name: DOWNLOADS,
+  type: "AAAA",
+  content: "100::",
+  ttl: 1,
+  proxied: true,
+  comment: "Apso Studio downloads Worker (S3 origin apso-downloads-prod)",
+});
+new cloudflare.WorkersRoute("downloads-route", {
+  zoneId: zone.id,
+  pattern: `${DOWNLOADS}/*`,
+  script: DOWNLOADS_WORKER,
+}, { dependsOn: [downloadsWorker] });
 
 export const nameServers = zone.nameServers;
 export const workersDevUrl = `https://${WORKER}.${workersDevSubdomain}.workers.dev`;
