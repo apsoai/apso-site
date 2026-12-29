@@ -22,6 +22,8 @@ const DOMAIN = "apso.ai";
 const WORKER = "apso-site"; // must match "name" in ../wrangler.jsonc
 const DOCS = "docs.apso.ai";
 const DOCS_WORKER = "apso-docs"; // must match "name" in apsoai/docs wrangler.jsonc
+const DOWNLOADS = "downloads.apso.ai";
+const DOWNLOADS_BUCKET = "apso-downloads";
 const serveDocs = cfg.getBoolean("serveDocs") ?? false;
 
 const zone = new cloudflare.Zone("zone", { account: { id: accountId }, name: DOMAIN, type: "full" }, { protect: true });
@@ -151,7 +153,23 @@ if (serveDocs) {
   new cloudflare.WorkersRoute("docs", { zoneId: zone.id, pattern: `${DOCS}/*`, script: DOCS_WORKER }, { dependsOn: [docsWorker] });
 }
 
+// downloads.apso.ai: public Cloudflare R2 bucket for Apso Studio installers and release metadata.
+const downloadsBucket = new cloudflare.R2Bucket("downloads", {
+  accountId,
+  name: DOWNLOADS_BUCKET,
+  storageClass: "Standard",
+});
+new cloudflare.R2CustomDomain("downloads-domain", {
+  accountId,
+  bucketName: downloadsBucket.name,
+  domain: DOWNLOADS,
+  enabled: true,
+  minTls: "1.2",
+  zoneId: zone.id,
+}, { dependsOn: [downloadsBucket] });
+
 export const nameServers = zone.nameServers;
 export const workersDevUrl = `https://${WORKER}.${workersDevSubdomain}.workers.dev`;
 export const docsWorkersDevUrl = `https://${DOCS_WORKER}.${workersDevSubdomain}.workers.dev`;
 export const previewPattern = `*-${WORKER}.${workersDevSubdomain}.workers.dev`; // public, per Matt 2026-10-24
+export const downloadsUrl = `https://${DOWNLOADS}`;

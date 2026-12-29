@@ -9,6 +9,9 @@ export const DOCS_URL = "https://docs.apso.ai";
 export const GITHUB_URL = "https://github.com/apsoai";
 export const CONTACT_EMAIL = "sales@mavric.tech";
 export const BOOKING_URL = "https://api.leadconnectorhq.com/widget/bookings/apso-business-inquiry";
+export const STUDIO_DOWNLOAD_URL =
+  process.env.NEXT_PUBLIC_STUDIO_DOWNLOAD_URL?.trim() ||
+  "https://downloads.apso.ai/studio/latest/APSO-Studio-macos-universal.dmg";
 
 export const NAV_GROUPS = [
   {
@@ -39,6 +42,12 @@ export const NAV_GROUPS = [
         description: "Run on Apso Cloud or take the generated service to your cloud.",
         href: "/pricing",
         icon: "cloud-cog",
+      },
+      {
+        label: "Apso Studio",
+        description: "Inspect databases, run SQL, and diff schemas from one desktop app.",
+        href: "/studio",
+        icon: "database",
       },
     ],
     featured: {
@@ -151,6 +160,7 @@ export const FOOTER_LINKS = {
   Product: [
     { label: "How it works", href: "/#how-it-works" },
     { label: "Starter backends", href: "/templates" },
+    { label: "Apso Studio", href: "/studio" },
     { label: "Pricing", href: "/pricing" },
     { label: "Compare", href: "/compare" },
   ],

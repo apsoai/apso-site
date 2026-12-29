@@ -10,6 +10,7 @@ Spec: mavric/apso-site#28. This Pulumi TypeScript program owns everything around
 | Worker secrets `GHL_API_TOKEN`, `GHL_LOCATION_ID`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL` | `index.ts`, through `wrangler secret bulk` (see below) |
 | `apso.ai` and `www` records, copied from Route 53 (Amplify CloudFront, getapso.com) | `index.ts`, DNS only while `serveApex` is false |
 | Worker route `apso.ai/*`, both records proxied, `www` 301 to the apex | `index.ts`, only when `serveApex` is true |
+| Public R2 bucket `apso-downloads` and custom domain `downloads.apso.ai` for Apso Studio releases | `index.ts` |
 
 Worker secrets go through wrangler because the Cloudflare provider (v6) can only set secrets on a script that it uploads itself, and wrangler uploads this one. The values reach wrangler on stdin and are stored encrypted in Pulumi state. Secrets persist across `wrangler deploy`.
 
@@ -23,7 +24,7 @@ All values come from 1Password through `scripts/with-secrets.sh`. Pulumi needs b
 export SECRETS_ENV="deploy/secrets.env deploy/infra-secrets.env"
 ```
 
-`deploy/infra-secrets.env` adds one item in the `apso-site` vault: `cloudflare-api-token`, field `credential`. Scope it to the apso.ai zone (Zone, DNS, Rulesets and Workers Routes edit) and the account (Workers Scripts edit).
+`deploy/infra-secrets.env` adds one item in the `apso-site` vault: `cloudflare-api-token`, field `credential`. Scope it to the apso.ai zone (Zone, DNS, Rulesets, and Workers Routes edit) and the account (Workers Scripts edit and Workers R2 Storage Write).
 
 Without the token, `pulumi preview` stops with one line naming the missing variable.
 
@@ -53,7 +54,7 @@ scripts/with-secrets.sh npm run cf:preview
 Deploys run in GitHub Actions (`.github/workflows/deploy.yml`), not Workers Builds, so the Cloudflare GitHub app is not needed. The workflow builds every pull request and deploys on every push to `main`. The docs site (`apsoai/docs`) has the same workflow for the `apso-docs` Worker. Set once per repository:
 
 - Secret `CLOUDFLARE_API_TOKEN`: a token with account-level Workers Scripts edit.
-- Variables (site only): `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_GTM_ID`, and `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_PRIVACY_V2` when in use.
+- Variables (site only): `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_GTM_ID`, and `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_PRIVACY_V2`, `NEXT_PUBLIC_STUDIO_DOWNLOAD_URL` when in use.
 
 Rerun a deploy without a new commit: `gh workflow run deploy --ref main`.
 
