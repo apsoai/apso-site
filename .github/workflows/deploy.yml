@@ -6,7 +6,7 @@ name: deploy
 # Needs, set once on the repository:
 #   secret    CLOUDFLARE_API_TOKEN  (account: Workers Scripts edit)
 #   variables NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_POSTHOG_HOST, NEXT_PUBLIC_GTM_ID
-#             (optional: NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_META_PIXEL_ID, NEXT_PUBLIC_PRIVACY_V2)
+#             (optional: NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_META_PIXEL_ID, NEXT_PUBLIC_PRIVACY_V2, NEXT_PUBLIC_STUDIO_DOWNLOAD_URL)
 
 on:
   pull_request:
@@ -43,6 +43,7 @@ jobs:
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
           NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
           NEXT_PUBLIC_PRIVACY_V2: ${{ vars.NEXT_PUBLIC_PRIVACY_V2 }}
+          NEXT_PUBLIC_STUDIO_DOWNLOAD_URL: ${{ vars.NEXT_PUBLIC_STUDIO_DOWNLOAD_URL }}
       - name: Deploy to Cloudflare
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: npx opennextjs-cloudflare deploy
