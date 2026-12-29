@@ -20,18 +20,12 @@ import { DOCS_URL, STUDIO_DOWNLOAD_URL } from "@/lib/constants";
 
 const PAGE_TITLE = "Apso Studio for macOS";
 const PAGE_DESCRIPTION =
-  "Download Apso Studio for macOS. Query local PostgreSQL, MySQL, SQLite, and Apso Cloud databases, edit rows safely, check schema drift, and run MCP tools.";
+  "Apso Studio is a macOS desktop client for local PostgreSQL, MySQL, SQLite, and Apso Cloud databases. It includes safe row edits, schema drift checks, and MCP tools.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/studio" },
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  openGraph: {
-    title: `${PAGE_TITLE} | Apso`,
-    description: PAGE_DESCRIPTION,
-    url: "/studio",
-    type: "website",
-  },
 };
 
 const features = [
@@ -39,13 +33,13 @@ const features = [
     icon: TerminalSquare,
     title: "SQL editor",
     description:
-      "Write and execute SQL queries across connected databases. Configure font size, word wrap, and row limits in Settings.",
+      "Write SQL queries across your connected databases. Configure font size, word wrap, and row limits in Settings.",
   },
   {
     icon: ShieldCheck,
     title: "Data grid with PK protection",
     description:
-      "Browse and edit table rows with primary-key checks and transaction rollback on mismatch. System schemas reject direct writes.",
+      "Inspect table rows with primary-key verification and transaction rollback on mismatch. System schemas reject direct writes.",
   },
   {
     icon: GitCompareArrows,
@@ -57,7 +51,7 @@ const features = [
     icon: Cloud,
     title: "Local databases and Apso Cloud",
     description:
-      "Connect to local PostgreSQL, MySQL, and SQLite databases. Inspect deployed Apso Cloud services from the same desktop window.",
+      "Connect local PostgreSQL, MySQL, and SQLite databases. Inspect deployed Apso Cloud services in the same desktop window.",
   },
   {
     icon: Cpu,
@@ -77,18 +71,18 @@ const installSteps = [
   {
     step: "1",
     title: "Copy the app to Applications",
-    body: "Download APSO-Studio-macos-universal.dmg, open the disk image, and drag APSO Studio.app into your Applications folder.",
+    body: "Download APSO-Studio-macos-universal.dmg. Open the disk image. Drag APSO Studio.app into your Applications folder.",
   },
   {
     step: "2",
     title: "Allow macOS Gatekeeper to open the app",
-    body: "Right-click APSO Studio.app in Applications, select Open, and confirm the dialog. If macOS still blocks launch, remove the quarantine attribute in Terminal.",
+    body: "Right-click APSO Studio.app in Applications. Select Open in the menu. Confirm the launch in the macOS dialog. If macOS still blocks the app, run this command in Terminal.",
     command: 'xattr -cr "/Applications/APSO Studio.app"',
   },
   {
     step: "3",
     title: "Connect a database or Apso Cloud service",
-    body: "Open APSO Studio from Applications. Add a local PostgreSQL, MySQL, or SQLite connection, or connect to your Apso Cloud services.",
+    body: "Open APSO Studio from Applications. Add a local PostgreSQL, MySQL, or SQLite connection. You can also connect your Apso Cloud services.",
   },
 ] as const;
 
@@ -108,7 +102,7 @@ export default function StudioPage() {
       <PageHero
         top={<Badge variant="brand">macOS Universal (Apple Silicon + Intel)</Badge>}
         title="Inspect, query, and diff your databases in Apso Studio"
-        description="Apso Studio is a native macOS desktop client for local PostgreSQL, MySQL, and SQLite databases and Apso Cloud services. Edit rows with primary-key protection, check schema drift, and expose MCP tools to your agent."
+        description="Apso Studio is a native macOS desktop client for local PostgreSQL, MySQL, SQLite, and Apso Cloud databases. It provides primary-key protection, schema drift checks, and MCP tools."
         actions={
           <>
             <Button href={STUDIO_DOWNLOAD_URL} external size="lg">
@@ -243,7 +237,7 @@ export default function StudioPage() {
 
       <PageCta
         title="Inspect every database behind your Apso services"
-        description="Download the universal macOS installer for Apso Studio or read the Apso documentation to connect your first service."
+        description="Download the universal macOS installer for Apso Studio, or read the documentation to connect your first service."
         primaryLabel="Download for macOS"
         primaryHref={STUDIO_DOWNLOAD_URL}
         secondaryLabel="Read the docs"
