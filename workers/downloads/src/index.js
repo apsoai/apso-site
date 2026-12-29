@@ -20,11 +20,14 @@ export default {
     }
 
     const isVersioned = pathname.startsWith("/studio/v");
-    const upstream = await fetch(`${ORIGIN}${pathname}`, {
+    const fetchInit = {
       method: request.method,
       headers: forwardHeaders,
-      cf: { cacheEverything: true, cacheTtl: isVersioned ? 86400 : 300 },
-    });
+    };
+    if (request.method === "GET") {
+      fetchInit.cf = { cacheEverything: true, cacheTtl: isVersioned ? 86400 : 300 };
+    }
+    const upstream = await fetch(`${ORIGIN}${pathname}`, fetchInit);
 
     if (!upstream.ok && upstream.status !== 206 && upstream.status !== 304) {
       return new Response("Not Found", { status: upstream.status === 403 ? 404 : upstream.status });
