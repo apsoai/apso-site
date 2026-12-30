@@ -34,9 +34,11 @@ export default async function BlogPost({ params }: PageProps) {
   const post = getContentBySlug<BlogFrontmatter>("blog", slug);
   if (!post) notFound();
 
-  // "Next" walks forward in time: the post published after this one.
+  // Posts are sorted newest-first, so index + 1 is older (Previous) and index - 1 is newer (Next).
   const posts = getAllContent<BlogFrontmatter>("blog");
-  const newer = posts[posts.findIndex((p) => p.slug === slug) - 1];
+  const index = posts.findIndex((p) => p.slug === slug);
+  const newer = index > 0 ? posts[index - 1] : undefined;
+  const older = index >= 0 ? posts[index + 1] : undefined;
   const tag = post.frontmatter.tags?.[0];
 
   const { title, description, date, author } = post.frontmatter;
@@ -56,6 +58,7 @@ export default async function BlogPost({ params }: PageProps) {
       author={post.frontmatter.author}
       readingMinutes={Math.max(1, Math.ceil(post.content.split(/\s+/).length / 200))}
       breadcrumbs={[{ label: "Blog", href: "/blog" }, ...(tag ? [{ label: tag }] : [])]}
+      previous={older ? { title: older.frontmatter.title, href: `/blog/${older.slug}` } : undefined}
       next={newer ? { title: newer.frontmatter.title, href: `/blog/${newer.slug}` } : undefined}
     >
       <MDXRemote
