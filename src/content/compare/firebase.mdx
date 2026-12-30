@@ -76,6 +76,7 @@ Apso's MCP server designs and validates the schema, generates code and diagnoses
 | Auth | Better Auth, Auth0, Clerk, Cognito, any JWKS issuer (Supabase Auth, Firebase), API keys or custom sessions | Firebase Authentication |
 | Offline and realtime | Not generated | Core strength, with offline persistence on mobile and web |
 | Where it runs | Apso Cloud, or anywhere you run Docker | Google Cloud |
+| Pricing (checked 2026-12-27) | Free $0/workspace (1 free service, non-commercial); Pro $25/mo flat or Team $99/mo flat, plus paid services at $10 to $110/service/mo (Pro and Team include one $10/mo credit covering 1 Starter service; Business custom) ([Apso pricing](/pricing)) | Spark no-cost plan (usage limits apply); Blaze pay-as-you-go by usage (includes Spark no-cost usage limits, billed in Google Cloud) ([Firebase pricing](https://firebase.google.com/pricing)) |
 
 ## Where Firebase is the better choice
 
@@ -93,6 +94,13 @@ Apso's MCP server designs and validates the schema, generates code and diagnoses
 **Leaving Apso**, the backend is standard NestJS, FastAPI or Gin code in your repository with no Apso runtime, and it runs with Docker or the framework's tooling. You give up Apso's infrastructure automation: provisioning and hosting with managed Postgres, environment management, dashboard logs and data views, and `apso deploy`. Exporting gives you the application code. The infrastructure automation is the part you pay for.
 
 </KeepBand>
+
+<VerifyIt>
+  <VerifyLink href="https://github.com/apsoai/cli">Apso CLI repository</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-ts">TypeScript service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-python">Python service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-go">Go service template</VerifyLink>
+</VerifyIt>
 
 ## Bottom line
 

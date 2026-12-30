@@ -64,6 +64,7 @@ The Xano Agent speeds this up, and it has "full access to your workspace." It sh
 | How changes are reviewed | Pull request before deploy | Diff in Xano; tables publish directly |
 | Business logic | TypeScript, Python or Go in `extensions/` | Function stacks, XanoScript and Lambda functions |
 | Where it runs | Apso Cloud, or anywhere you run Docker | Xano Cloud; BYOC and on-premise on Enterprise |
+| Pricing (checked 2026-12-29) | Free $0/workspace (1 free service, non-commercial); Pro $25/mo flat or Team $99/mo flat, plus paid services at $10 to $110/service/mo (Pro and Team include one $10/mo credit covering 1 Starter service; Business custom) ([Apso pricing](/pricing)) | Free $0 (build on your own machine); Essential $85/mo billed annually ($99/mo billed monthly, 3 workspaces, 5 seats); Pro $224/mo billed annually ($249/mo billed monthly, 5 workspaces, 10 seats); Custom contact sales; new accounts by request while Xano 3.0 is in closed beta ([Xano pricing](https://www.xano.com/pricing)) |
 
 ## Where Xano is the better choice
 
@@ -81,6 +82,13 @@ The Xano Agent speeds this up, and it has "full access to your workspace." It sh
 **Leaving Apso**, the backend is already standard NestJS, FastAPI or Gin code in your repository with no Apso runtime, and it runs with Docker or the framework's tooling. You give up Apso's infrastructure automation: provisioning and hosting with managed Postgres, environment management, dashboard logs and data views, and `apso deploy`. Exporting gives you the application code. The infrastructure automation is the part you pay for.
 
 </KeepBand>
+
+<VerifyIt>
+  <VerifyLink href="https://github.com/apsoai/cli">Apso CLI repository</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-ts">TypeScript service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-python">Python service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-go">Go service template</VerifyLink>
+</VerifyIt>
 
 ## Bottom line
 
