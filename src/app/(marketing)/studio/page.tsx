@@ -187,7 +187,7 @@ export default function StudioPage() {
 
       <Section bg="white" id="install">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
             <div>
               <Badge variant="amber">Unsigned macOS installer</Badge>
               <h2 className="mt-4 font-display text-[30px] font-extrabold leading-tight text-fg-1 md:text-[36px]">
