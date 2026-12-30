@@ -12,9 +12,23 @@ interface CompareLayoutProps {
   description: string;
   competitor: string;
   date: string;
+  ctaTitle?: string;
+  ctaDescription?: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryHref?: string;
 }
 
-export function CompareLayout({ children, title, description, competitor, date }: CompareLayoutProps) {
+export function CompareLayout({
+  children,
+  title,
+  description,
+  competitor,
+  date,
+  ctaTitle,
+  ctaDescription,
+  ctaPrimaryLabel,
+  ctaPrimaryHref,
+}: CompareLayoutProps) {
   return (
     <>
       <section className="bg-bg-0">
@@ -42,7 +56,12 @@ export function CompareLayout({ children, title, description, competitor, date }
         <article className={`${WRAP} flex flex-col gap-7 pb-12 pt-2 [&>*]:max-w-[780px] [&>h2]:max-w-none`}>{children}</article>
       </div>
 
-      <PageCta />
+      <PageCta
+        title={ctaTitle?.trim() || undefined}
+        description={ctaDescription?.trim() || undefined}
+        primaryLabel={ctaPrimaryLabel?.trim() || undefined}
+        primaryHref={ctaPrimaryHref?.trim() || undefined}
+      />
     </>
   );
 }
