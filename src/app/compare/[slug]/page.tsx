@@ -47,6 +47,10 @@ export default async function ComparePage({ params }: PageProps) {
       description={item.frontmatter.description}
       competitor={item.frontmatter.competitor}
       date={item.frontmatter.date}
+      ctaTitle={item.frontmatter.ctaTitle}
+      ctaDescription={item.frontmatter.ctaDescription}
+      ctaPrimaryLabel={item.frontmatter.ctaPrimaryLabel}
+      ctaPrimaryHref={item.frontmatter.ctaPrimaryHref}
     >
       <MDXRemote
         source={item.content}

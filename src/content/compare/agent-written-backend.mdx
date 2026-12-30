@@ -3,7 +3,11 @@ title: "Apso vs letting your agent write the backend"
 description: "Claude Code, Codex and Cursor can write a backend from scratch. This guide covers what changes by the tenth feature, where Apso fits alongside the agent you already use, and when the agent alone is the better choice."
 competitor: "Agent-written code"
 date: "2026-10-23"
-order: 1
+order: 2
+ctaTitle: "Let your agent edit the schema instead of the whole stack"
+ctaDescription: "Your agent updates .apsorc and writes product logic in extensions while Apso generates the same backend structure on every change. Bring the next feature on your backlog to a 20-minute demo."
+ctaPrimaryLabel: "Book a 20-minute demo"
+ctaPrimaryHref: "/contact"
 ---
 
 The most common alternative to Apso is not another platform. It is asking your coding agent to write the backend itself: the controllers, the queries, the auth checks and the migrations. For the first version this works well, and it costs almost nothing.
@@ -78,6 +82,13 @@ Being exact here matters more than sounding strong.
 - **A prototype you will throw away.** Structure matters less when there is no second feature.
 - **A single-tenant internal tool.** With no tenant boundary to hold, there is less to keep consistent.
 - **Logic that is unique to your product.** That is the agent's job either way. With Apso it lives in `extensions/`.
+
+<VerifyIt>
+  <VerifyLink href="https://github.com/apsoai/cli">Apso CLI repository</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-ts">TypeScript service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-python">Python service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-go">Go service template</VerifyLink>
+</VerifyIt>
 
 ## Bottom line
 

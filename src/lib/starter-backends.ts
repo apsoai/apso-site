@@ -1,3 +1,5 @@
+import { APP_URL } from "./constants";
+
 export type StarterCategory = "essential" | "popular" | "industry";
 
 export interface StarterBackend {
@@ -215,3 +217,8 @@ export const FEATURED_STARTER_IDS = [
   "project-management",
   "blog-cms",
 ] as const;
+
+/** Opens the app with this starter selected. The app reads `starter` on /new. */
+export function starterAppUrl(id: string): string {
+  return `${APP_URL}/new?starter=${encodeURIComponent(id)}`;
+}
