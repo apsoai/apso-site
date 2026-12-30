@@ -8,16 +8,16 @@ Feature: MCP launch copy on the marketing site
   Scenario: [39.1] Feature list presents the MCP server for end users
     When a reader views the `SPECS` list in `src/components/sections/feature-grid.tsx`
     Then the list contains a row titled "MCP server"
-    And the row says that when auth is configured, users use the same identity provider and permissions with no new UI to build
-    And the row says access rules are enforced in the API
+    And the row explains how to expose selected entities as MCP tools
+    And it says Apso applies existing authentication and access rules
     And the row titled "No lock-in. You own the code." remains the last row
 
   @ui @smoke @positive
   Scenario: [39.2] Pricing page places MCP accurately across plans and tiers
     When a reader views `src/components/marketing/pricing-plans.tsx`
     Then `servicePillars` contains an entry titled "MCP server"
-    And the entry says that with auth configured, users call the same API with their own login and permissions and no new UI to build
-    And the entry says access rules are enforced in the API and you turn it on in the schema
+    And the entry explains how to expose MCP tools through the schema
+    And it says users keep their login and API permissions
     And the `Free` plan features list contains "Database, REST API, and MCP server in every service"
     And `Pro` contains "Everything in Free", `Team` contains "Everything in Pro", and `Business` contains "Everything in Team"
 
@@ -33,16 +33,16 @@ Feature: MCP launch copy on the marketing site
     Then `technicalQuestions` contains a question "Can my users connect their own AI client to my API with MCP?"
     And the answer states that `/mcp` requires an `auth` block and that without one only `/mcp/internal` is available for the team
     And the answer distinguishes `/mcp` for end users from the coding-agent MCP server
-    And the answer says you opt in per entity in `.apsorc` with no new UI to build
-    And the answer says users sign in with the same identity provider and permissions and rules are enforced in the API layer, not in the database
-    And the answer states that generated TypeScript services completed OAuth and tool calls on Apso staging with the MCP TypeScript SDK across Better Auth, Clerk, Auth0, Amazon Cognito, and hosted Supabase Auth
-    And the answer states specifically that hosted Supabase Auth requires an active ES256 key and HS256 is not supported
+    And the answer explains how to select entities in .apsorc
+    And users sign in with their existing account
+    And the API enforces user permissions
+    And the answer omits the provider test report
 
   @ui @regression @positive
   Scenario: [39.5] llms.txt matches the updated MCP framing
     When a reader requests `/llms.txt` implemented in `src/app/llms.txt/route.ts`
-    Then the service summary line says users' MCP clients call the same API with their own login and permissions once auth is configured, with no new UI to build
-    And the line says access rules are enforced in the API
+    Then the summary explains how to configure authentication and select entities for /mcp
+    And it says the API enforces user permissions
 
   @ui @critical @negative
   Scenario: [39.6] MCP copy omits unverified clients
@@ -68,11 +68,9 @@ Feature: MCP launch copy on the marketing site
     And `JsonLd` calls `faqPageSchema(groups.flatMap((g) => g.items))`
 
   @ui @critical @edge-case
-  Scenario: [39.10] Claude Code is mentioned only with its verified scope
-    When a test checks the new FAQ MCP entry in `src/app/(marketing)/faq/page.tsx`
-    Then if the answer mentions "Claude", it specifies Claude Code passed locally with self-hosted Better Auth
-    And it states that Claude Code compatibility on staging is not verified yet
-    And the MCP copy in `feature-grid.tsx`, `pricing-plans.tsx`, and `llms.txt/route.ts` does not claim Claude support
+  Scenario: [39.10] Reserve client test results for documentation
+    When a reader views the MCP copy on the site
+    Then the copy makes no claims about Claude or staging tests
 
   @ui @regression @edge-case
   Scenario: [39.11] Out-of-scope pricing copy remains unchanged

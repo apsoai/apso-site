@@ -38,7 +38,7 @@ export const servicePillars = [
   },
   {
     title: "MCP server",
-    text: "With auth configured, your users call the same API from an MCP client with their own login and permissions, and no new UI to build. Access rules are enforced in the API. Turn it on in the schema.",
+    text: "Choose which entities to expose as MCP tools in your schema. Users sign in with their existing account. Your API enforces their permissions.",
   },
 ];
 

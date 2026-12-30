@@ -115,7 +115,7 @@ function extractBusinessFeatures(source) {
 
 function extractLlmsMcpLine(source) {
   const lines = source.split("\n");
-  const line = lines.find((l) => l.startsWith("Every service is a whole backend on every tier:"));
+  const line = lines.find((l) => l.startsWith("Every service includes PostgreSQL"));
   assert.ok(line, "Could not find service summary line in src/app/llms.txt/route.ts");
   return line;
 }
@@ -168,22 +168,18 @@ test("[39.1] Feature list presents the MCP server for end users", () => {
   assert.equal(rows.at(-1)?.title, "No lock-in. You own the code.");
 
   const { body } = rows[mcpIndex];
-  assert.match(body, /when auth is configured/i);
-  assert.match(body, /same identity provider and permissions/i);
-  assert.match(body, /no new UI to build/i);
-  assert.match(body, /access rules are enforced in the API/i);
+  assert.match(body, /AI client/);
+  assert.match(body, /choose which entities to expose as MCP tools/i);
+  assert.match(body, /existing authentication and access rules/i);
 });
 
 test("[39.2] Pricing page places MCP accurately across plans and tiers", () => {
   const pillars = extractTitledEntries(pricingSrc, "export const servicePillars = [", "title", "text");
   const mcpPillar = pillars.find((p) => p.title === "MCP server");
   assert.ok(mcpPillar, "servicePillars must contain an entry titled 'MCP server'");
-  assert.match(mcpPillar.text, /with auth configured/i);
-  assert.match(mcpPillar.text, /call the same API/i);
-  assert.match(mcpPillar.text, /own login and permissions/i);
-  assert.match(mcpPillar.text, /no new UI to build/i);
-  assert.match(mcpPillar.text, /access rules are enforced in the API/i);
-  assert.match(mcpPillar.text, /turn it on in the schema/i);
+  assert.match(mcpPillar.text, /MCP tools in your schema/);
+  assert.match(mcpPillar.text, /existing account/);
+  assert.match(mcpPillar.text, /API enforces their permissions/);
 
   assert.ok(extractPlanFeatures(pricingSrc, "Free").includes("Database, REST API, and MCP server in every service"));
   assert.ok(extractPlanFeatures(pricingSrc, "Pro").includes("Everything in Free"));
@@ -207,29 +203,20 @@ test("[39.4] FAQ explains the service MCP endpoint with verified facts", () => {
   const { answer } = entry;
   assert.match(answer, /\/mcp\b/);
   assert.match(answer, /auth block/i);
-  assert.match(answer, /without an auth block, only \/mcp\/internal is available for your own team/i);
-  assert.match(answer, /separate from the coding-agent MCP server/i);
-  assert.match(answer, /opt in per entity in \.apsorc/i);
-  assert.match(answer, /no new UI to build/i);
-  assert.match(answer, /same identity provider and permissions/i);
-  assert.match(answer, /enforced in the API layer, not in the database/i);
-  assert.match(answer, /generated TypeScript services completed OAuth and tool calls/i);
-  assert.match(answer, /on Apso staging/i);
-  assert.match(answer, /MCP TypeScript SDK/);
-  for (const provider of ["Better Auth", "Clerk", "Auth0", "Amazon Cognito", "hosted Supabase Auth"]) {
-    assert.ok(answer.includes(provider), `FAQ answer must mention ${provider}`);
-  }
-  assert.match(answer, /hosted Supabase Auth requires an active ES256 key, and HS256 is not supported/i);
+  assert.ok(answer.includes("Without an auth block, only /mcp/internal is available to your team"));
+  assert.match(answer, /coding-agent MCP server is separate/);
+  assert.ok(answer.includes("which entities to expose in .apsorc"));
+  assert.match(answer, /existing account/);
+  assert.match(answer, /API enforces their permissions/);
+  assert.doesNotMatch(answer, /staging|SDK|ES256|HS256|test results/i);
 });
 
 test("[39.5] llms.txt matches the updated MCP framing", () => {
   const line = extractLlmsMcpLine(llmsSrc);
-  assert.match(
-    line,
-    new RegExp("users' MCP clients call the same API with their own login and permissions once auth is configured", "i"),
-  );
-  assert.match(line, /with no new UI to build/i);
-  assert.match(line, /access rules are enforced in the API/i);
+  assert.match(line, /MCP server/);
+  assert.match(line, /Configure authentication and select entities/);
+  assert.ok(line.includes("/mcp"));
+  assert.match(line, /API enforces each user’s permissions/);
 });
 
 test("[39.6] MCP copy omits unverified clients", () => {
@@ -296,15 +283,11 @@ test("[39.9] FAQ topic count and JSON-LD stay aligned with visible FAQ entries",
   assert.match(faqSrc, /<JsonLd data=\{faqPageSchema\(groups\.flatMap\(\(g\) => g\.items\)\)\} \/>/);
 });
 
-test("[39.10] Claude Code is mentioned only with its verified scope", () => {
-  const { mcpSpec, mcpPillar, authItem, mcpFaq, llmsMcpLine } = getMcpBlocks();
-  if (/claude/i.test(mcpFaq.answer)) {
-    assert.match(mcpFaq.answer, /Claude Code passed locally with self-hosted Better Auth/i);
-    assert.match(mcpFaq.answer, /Claude Code compatibility on staging is not verified yet/i);
+test("[39.10] Keep client test claims in the documentation", () => {
+  const { mcpSpec, mcpPillar, mcpFaq, llmsMcpLine } = getMcpBlocks();
+  for (const text of [mcpSpec.body, mcpPillar.text, mcpFaq.answer, llmsMcpLine]) {
+    assert.doesNotMatch(text, /claude|staging|passed locally/i);
   }
-  assert.doesNotMatch(`${mcpSpec.title} ${mcpSpec.body}`, /claude/i);
-  assert.doesNotMatch(`${mcpPillar.title} ${mcpPillar.text} ${authItem}`, /claude/i);
-  assert.doesNotMatch(llmsMcpLine, /claude/i);
 });
 
 test("[39.11] Out-of-scope pricing copy remains unchanged", () => {
