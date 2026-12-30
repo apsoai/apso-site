@@ -1,5 +1,5 @@
 import { getAllContent } from "@/lib/content";
-import { APP_URL, DOCS_URL, GITHUB_URL, SITE_DESCRIPTION, SITE_URL } from "@/lib/constants";
+import { APP_URL, DOCS_URL, GITHUB_URL, SITE_DESCRIPTION, SITE_URL, STUDIO_DOWNLOAD_URL } from "@/lib/constants";
 import { businessPlan, serviceTiers, workspacePlans } from "@/components/marketing/pricing-plans";
 
 // Built from the same data the pages render, so pricing and the page list cannot drift.
@@ -29,6 +29,7 @@ Apso generates TypeScript with NestJS, Python with FastAPI, and Go with Gin from
 ## Pages
 
 - [Pricing](${SITE_URL}/pricing): Workspace plans and per-service tiers
+- [Apso Studio](${SITE_URL}/studio): Desktop database client for macOS with SQL editor, data grid, schema diff, and MCP server
 - [FAQ](${SITE_URL}/faq): Generation, agent workflows, ownership, deployment, auth, pricing
 - [Use cases](${SITE_URL}/use-cases)
 - [Comparisons](${SITE_URL}/compare)
@@ -66,6 +67,7 @@ Self-hosting: export the generated code and run it anywhere, free.
 - Docs: ${DOCS_URL}
 - GitHub: ${GITHUB_URL}
 - CLI: npm install -g @apso/cli
+- Apso Studio (macOS): ${STUDIO_DOWNLOAD_URL}
 `;
 
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
