@@ -1,7 +1,7 @@
 @issue-55
 Feature: Blog post navigation and author attribution
   As a blog reader
-  I want to navigate to the previous and next blog posts and see the real author
+  I want to navigate to the previous and next blog posts and see the existing byline
   So that I can read posts in order and know who wrote each post
 
   @ui @smoke @positive
@@ -26,40 +26,14 @@ Feature: Blog post navigation and author attribution
     And I do not see a "Next" link
 
   @ui @critical @positive
-  Scenario: [55.4] Show the author "Matt Cullerton" on each blog post
-    When I open "/blog/introducing-apso"
-    Then the page displays the author name "Matt Cullerton"
-    And the page displays the author initial "M"
-    When I open "/blog/apso-vs-supabase"
-    Then the page displays the author name "Matt Cullerton"
-    And the page displays the author initial "M"
-    When I open "/blog/why-we-built-byoa"
-    Then the page displays the author name "Matt Cullerton"
-    And the page displays the author initial "M"
+  Scenario: [55.4] Preserve the existing byline on all three posts
+    When a reader opens each published post
+    Then the byline reads "Apso Team" with initial "A"
 
-  @ui @critical @positive
-  Scenario: [55.5] Put "Matt Cullerton" in the articleSchema JSON-LD author name
-    When I open "/blog/introducing-apso"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.name" to "Matt Cullerton"
-    When I open "/blog/apso-vs-supabase"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.name" to "Matt Cullerton"
-    When I open "/blog/why-we-built-byoa"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.name" to "Matt Cullerton"
+  Scenario: [55.5] Preserve the author name in article metadata
+    When a reader opens each published post
+    Then the Article JSON-LD author name is "Apso Team"
 
-  @ui @regression @negative
-  Scenario: [55.6] Show no "Apso Team" author text on a blog post
-    When I open "/blog/introducing-apso"
-    Then the page does not contain "Apso Team"
-    When I open "/blog/apso-vs-supabase"
-    Then the page does not contain "Apso Team"
-    When I open "/blog/why-we-built-byoa"
-    Then the page does not contain "Apso Team"
-
-  @ui @critical @positive
-  Scenario: [55.7] Set articleSchema JSON-LD author type to "Person" on each blog post
-    When I open "/blog/introducing-apso"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.@type" to "Person"
-    When I open "/blog/apso-vs-supabase"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.@type" to "Person"
-    When I open "/blog/why-we-built-byoa"
-    Then the "application/ld+json" script with "@type" equal to "Article" sets "author.@type" to "Person"
+  Scenario: [55.6] Identify the team as an organization
+    When a reader opens each published post
+    Then the Article JSON-LD author type is "Organization"

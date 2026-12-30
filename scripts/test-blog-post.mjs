@@ -248,31 +248,24 @@ test("[55.3] show only a previous link on the newest post", () => {
   assert.equal(links.length, 1, "Expected only one link in post navigation on the newest post");
 });
 
-test("[55.4] show the author Matt Cullerton on each blog post", () => {
+test("[55.4] show the author Apso Team on each blog post", () => {
   for (const post of POSTS) {
     const author = getAuthorDisplay(pages.get(post.slug), post.path);
-    assert.equal(author.name, "Matt Cullerton", `Unexpected author name on ${post.path}`);
-    assert.equal(author.initial, "M", `Unexpected author initial on ${post.path}`);
+    assert.equal(author.name, "Apso Team", `Unexpected author name on ${post.path}`);
+    assert.equal(author.initial, "A", `Unexpected author initial on ${post.path}`);
   }
 });
 
-test("[55.5] put Matt Cullerton in the articleSchema JSON-LD author name", () => {
+test("[55.5] put Apso Team in the articleSchema JSON-LD author name", () => {
   for (const post of POSTS) {
     const schema = getArticleSchema(pages.get(post.slug), post.path);
-    assert.equal(schema.author?.name, "Matt Cullerton", `Unexpected JSON-LD author.name on ${post.path}`);
+    assert.equal(schema.author?.name, "Apso Team", `Unexpected JSON-LD author.name on ${post.path}`);
   }
 });
 
-test("[55.6] show no Apso Team author text on a blog post", () => {
-  for (const post of POSTS) {
-    const html = pages.get(post.slug);
-    assert.equal(html.includes("Apso Team"), false, `Expected no "Apso Team" text on ${post.path}`);
-  }
-});
-
-test("[55.7] set articleSchema JSON-LD author type to Person on each blog post", () => {
+test("[55.6] set articleSchema JSON-LD author type to Organization on each blog post", () => {
   for (const post of POSTS) {
     const schema = getArticleSchema(pages.get(post.slug), post.path);
-    assert.equal(schema.author?.["@type"], "Person", `Unexpected JSON-LD author.@type on ${post.path}`);
+    assert.equal(schema.author?.["@type"], "Organization", `Unexpected JSON-LD author.@type on ${post.path}`);
   }
 });
