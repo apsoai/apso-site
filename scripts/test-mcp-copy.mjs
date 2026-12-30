@@ -310,9 +310,9 @@ test("[39.10] Claude Code is mentioned only with its verified scope", () => {
 test("[39.11] Out-of-scope pricing copy remains unchanged", () => {
   assert.equal(
     extractPlanDescription(pricingSrc, "Free"),
-    "Bring the whole team. Everyone in the workspace can build and deploy. Roles are not managed on Free.",
+    "Bring the whole team. Only a service's Owner or Admin can deploy it; its creator starts as Owner. Roles are not managed on Free.",
   );
-  assert.ok(extractPlanFeatures(pricingSrc, "Free").includes("Everyone can build and deploy"));
+  assert.ok(extractPlanFeatures(pricingSrc, "Free").includes("Only a service's Owner or Admin can deploy it; its creator starts as Owner"));
 
   const tiersBlock = extractBracketBlock(pricingSrc, "export const serviceTiers: ServiceTier[] = [");
   for (const spec of ["20 requests a second", "50 requests a second", "150 requests a second", "400 requests a second"]) {
