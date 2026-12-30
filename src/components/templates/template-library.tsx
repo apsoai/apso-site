@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, Copy, Search, X } from "lucide-react";
-import { APP_URL } from "@/lib/constants";
 import {
   FEATURED_STARTER_IDS,
   STARTER_BACKENDS,
   STARTER_CATEGORIES,
   type StarterBackend,
   type StarterCategory,
+  starterAppUrl,
 } from "@/lib/starter-backends";
 
 type Filter = "all" | StarterCategory;
@@ -235,7 +235,7 @@ function StarterCard({
       </ul>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <a
-          href={APP_URL}
+          href={starterAppUrl(starter.id)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-[41px] items-center rounded-[8px] bg-brand px-4 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover"
@@ -325,7 +325,7 @@ function SchemaDrawer({ starter, onClose }: { starter: StarterBackend | null; on
           </ul>
           <div>
             <a
-              href={APP_URL}
+              href={starterAppUrl(starter.id)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 rounded-[8px] bg-brand px-4 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover"

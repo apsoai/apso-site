@@ -15,6 +15,10 @@ export interface CompareFrontmatter {
   /** Position on the /compare index. */
   order?: number;
   image?: string;
+  ctaTitle?: string;
+  ctaDescription?: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryHref?: string;
 }
 
 export interface UseCaseFrontmatter {

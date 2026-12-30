@@ -4,6 +4,10 @@ description: "Convex is a reactive backend where you write TypeScript functions 
 competitor: "Convex"
 date: "2026-10-23"
 order: 7
+ctaTitle: "Run a standard Postgres API beyond the Convex runtime"
+ctaDescription: "Generate a standard NestJS, FastAPI, or Gin service on Postgres with no Apso runtime, and declare scopeBy in .apsorc for generated TypeScript guards. Bring the feature you are building next to a 20-minute demo."
+ctaPrimaryLabel: "Book a 20-minute demo"
+ctaPrimaryHref: "/contact"
 ---
 
 Convex is one of the best-built backends for AI-written apps. You write queries, mutations and actions as TypeScript functions in a `convex/` folder, they run as transactions against Convex's reactive document database, and every client sees updates live. Its transactional model removes a whole class of concurrency bugs that agents tend to write against a plain database.
@@ -63,6 +67,7 @@ Each function carries its own authorization check, so the review has to confirm 
 | Auth | Better Auth, Auth0, Clerk, Cognito, any JWKS issuer (Supabase Auth, Firebase), API keys or custom sessions | Clerk, WorkOS AuthKit, Auth0, custom OIDC, or Convex Auth (beta) |
 | Runtime the code needs | None from Apso; standard NestJS, FastAPI or Gin | The Convex runtime, in Convex Cloud or self-hosted |
 | License | Generator, templates and generated code are Apache-2.0 | FSL, converting to Apache-2.0 after two years |
+| Pricing (checked 2026-12-27) | Free $0/workspace (1 free service, non-commercial); Pro $25/mo flat or Team $99/mo flat, plus paid services at $10 to $110/service/mo (Pro and Team include one $10/mo credit covering 1 Starter service; Business custom) ([Apso pricing](/pricing)) | Free & Starter $0/mo plus pay as you go (1 to 6 developers); Professional $25/developer/mo (1 to 20 developers); Business & Enterprise $2,500/mo minimum (50+ developers) ([Convex pricing](https://www.convex.dev/pricing)) |
 
 ## Where Convex is the better choice
 
@@ -80,6 +85,13 @@ Each function carries its own authorization check, so the review has to confirm 
 **Leaving Apso**, the backend is already standard NestJS, FastAPI or Gin code in your repository with no Apso runtime, and it runs with Docker or the framework's tooling. You give up Apso's infrastructure automation: provisioning and hosting with managed Postgres, environment management, dashboard logs and data views, and `apso deploy`. Exporting gives you the application code. The infrastructure automation is the part you pay for.
 
 </KeepBand>
+
+<VerifyIt>
+  <VerifyLink href="https://github.com/apsoai/cli">Apso CLI repository</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-ts">TypeScript service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-python">Python service template</VerifyLink>
+  <VerifyLink href="https://github.com/apsoai/service-template-go">Go service template</VerifyLink>
+</VerifyIt>
 
 ## Bottom line
 
