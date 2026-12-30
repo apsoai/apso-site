@@ -12,10 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Cloudflare build output and the Pulumi program (own package).
+    // Cloudflare build output and standalone sub-packages.
     ".open-next/**",
     ".wrangler/**",
     "infra/**",
+    "workers/**",
   ]),
 ]);
 
