@@ -43,6 +43,10 @@ const technicalQuestions = [
     answer: "Apso turns Claude, Codex, or another compatible coding agent into a database and backend architecture specialist. Most AI-built apps get their attention on the interface, and the backend design is overlooked: the data model, access boundaries, auth, and migrations. Apso gives the agent that expertise and the guardrails to apply it. Rules teach sound backend architecture. Task skills teach workflows such as schema design, auth, migrations, and feature development. MCP tools ground that expertise in the current project and let the agent inspect, validate, generate, and test without making you translate the work into CLI commands.",
   },
   {
+    question: "Can my users connect their own AI client to my API with MCP?",
+    answer: "Yes. Add an auth block to your schema and choose which entities to expose in .apsorc. Users connect their AI client to /mcp and sign in with their existing account. Your API enforces their permissions. Without an auth block, only /mcp/internal is available to your team. The coding-agent MCP server is separate.",
+  },
+  {
     question: "Which database does Apso use?",
     answer: "Generated services use PostgreSQL. TypeScript services use TypeORM, Python services use SQLAlchemy, and Go services use GORM. Deployment configuration depends on the infrastructure model you choose.",
   },

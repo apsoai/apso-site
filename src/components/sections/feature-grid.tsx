@@ -6,6 +6,7 @@ const SPECS = [
   ["PostgreSQL migrations", "Preview schema changes locally and commit language-native migration files with the service."],
   ["Auth and tenant context", "Use Better Auth, Auth0, Clerk, Cognito, any JWKS provider, or API keys, and carry tenant scope through generated request handling."],
   ["REST API and TypeScript SDK", "Connect through standard HTTP or use the SDK for fluent filters, sorting, pagination, and mutations."],
+  ["MCP server", "Give your users access to your API through their AI client. Choose which entities to expose as MCP tools. Apso applies your existing authentication and access rules."],
   ["No lock-in. You own the code.", "The generated service lives in your repository. Run, test, extend, and deploy it anywhere. Apso is not required in production."],
 ];
 
